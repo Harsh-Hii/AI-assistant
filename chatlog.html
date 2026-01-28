@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      margin: 0;
+      background: transparent;
+      font-family: 'Inter', sans-serif;
+      color: white;
+    }
+    #chatLog {
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      height: 100%;
+      font-size: 14px;
+      padding: 8px;
+    }
+    #chatLog::-webkit-scrollbar { width: 8px; }
+    #chatLog::-webkit-scrollbar-track { background: #1e1e1e; border-radius: 10px; }
+    #chatLog::-webkit-scrollbar-thumb { background: #444; border-radius: 10px; }
+    #chatLog::-webkit-scrollbar-thumb:hover { background: #666; }
+  </style>
+</head>
+<body>
+  <div id="chatLog">...</div>
+</body>
+</html>

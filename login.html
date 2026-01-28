@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AXIS Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(1300px 800px at 70% -10%, #000000 0%, #000410 60%);
+      font-family: 'Inter', sans-serif;
+      color: #e7ecff;
+      overflow: hidden;
+    }
+    .circle-viz {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+    .login-card {
+      position: relative;
+      z-index: 1;
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid rgba(255, 255, 255, .15);
+      border-radius: 20px;
+      padding: 30px;
+      width: 320px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.5);
+      backdrop-filter: blur(10px);
+      text-align: center;
+    }
+    .login-card h2 {
+      margin-bottom: 20px;
+      color: #12c1d1;
+    }
+    .login-card input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      transition: 0.3s ease;
+    }
+    .login-card input:focus {
+      border: 1px solid #00eaff;
+      box-shadow: 0 0 15px #00eaff;
+    }
+    .login-card button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 15px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #2b68ff, #6ce8ff);
+      color: #000;
+      cursor: pointer;
+      transition: 0.3s ease;
+    }
+    .login-card button:hover {
+      background: white;
+      color: black;
+      box-shadow: 0 0 15px white, 0 0 25px white;
+    }
+    .error {
+      color: #ff6b6b;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+    .login-card h2 {
+  margin-bottom: 20px;
+  color: #00eaff;
+  transition: 0.3s ease; /* smooth hover transition */
+}
+
+.login-card h2:hover {
+  transform: scale(1.2); /* enlarge text */
+  text-shadow: 0 0 10px #00eaff, 0 0 20px #00eaff, 0 0 30px #00eaff; /* glowing effect */
+}
+
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas" class="circle-viz"></canvas>
+  <div class="login-card">
+  <h2>🔐 Login</h2>
+  <form action="/" method="POST">
+    <input type="text" name="username" placeholder="Enter Username" required>
+    <input type="password" name="password" placeholder="Enter Password" required>
+    <button type="submit">Login</button>
+    {% if error %}
+      <div class="error">{{ error }}</div>
+    {% endif %}
+  </form>
+</div>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+  <script>
+    // Background viz (same as index.html)
+    const canvas = document.getElementById("bgCanvas");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 2000);
+    camera.position.z = 400;
+
+    const starCount = 2000;
+    const starPositions = new Float32Array(starCount * 3);
+    const radius = 150;
+    for (let i = 0; i < starCount; i++) {
+      const phi = Math.acos(2 * Math.random() - 1);
+      const theta = 2 * Math.PI * Math.random();
+      starPositions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+      starPositions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
+      starPositions[i * 3 + 2] = radius * Math.cos(phi);
+    }
+    const starGeometry = new THREE.BufferGeometry();
+    starGeometry.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
+    const starMaterial = new THREE.PointsMaterial({ color: 0x00eaff, size: 1.5, transparent: true });
+    const starSphere = new THREE.Points(starGeometry, starMaterial);
+    scene.add(starSphere);
+
+    function resize() {
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    function animate() {
+      requestAnimationFrame(animate);
+      starSphere.rotation.y += 0.003;
+      starSphere.rotation.x += 0.001;
+      renderer.render(scene, camera);
+    }
+    animate();
+
+  async function submitLogin() {
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+
+    const res = await eel.validate_login(username, password)();
+    if (res === true) {
+      // Call Python login_success()
+      eel.login_success();
+    } else {
+      document.getElementById("error").innerText = "❌ Wrong username or password!";
+    }
+  }
+
+  // Press Enter to login
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "Enter") {
+      submitLogin();
+    }
+  });
+  async function submitLogin() {
+  const password = document.getElementById("password").value.trim();
+  const res = await fetch("/unlock", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password })
+  });
+
+  const data = await res.json();
+  if (data.success) {
+    document.getElementById("error").innerText = "✅ Unlocked! Redirecting...";
+    setTimeout(() => (window.location.href = "/index"), 700);
+  } else {
+    document.getElementById("error").innerText = data.error || "❌ Wrong password!";
+  }
+}
+
+  </script>
+  <script src="/eel.js"></script>
+</body>
+</html>
